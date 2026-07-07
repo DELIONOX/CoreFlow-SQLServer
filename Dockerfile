@@ -1,8 +1,17 @@
-FROM mcr.microsoft.com/mssql/server:2022-latest
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+WORKDIR /src
 
-ENV ACCEPT_EULA=Y
-ENV MSSQL_PID=Developer
+COPY *.csproj ./
+RUN dotnet restore
 
-EXPOSE 1433
+COPY . ./
+RUN dotnet publish -c Release -o /app/publish /p:UseAppHost=false
 
-ENTRYPOINT ["/opt/mssql/bin/sqlservr"]
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final
+WORKDIR /app
+COPY --from=build /app/publish .
+
+ENV ASPNETCORE_URLS=http://+:10000
+EXPOSE 10000
+
+ENTRYPOINT ["dotnet", "CoreFlow_Backend.dll"]
