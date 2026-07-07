@@ -5,4 +5,4 @@ ENV MSSQL_PID=Developer
 
 EXPOSE 1433
 
-CMD ["/opt/mssql/bin/sqlservr"]
+ENTRYPOINT ["/opt/mssql/bin/sqlservr"]
